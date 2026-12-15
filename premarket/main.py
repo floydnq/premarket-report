@@ -95,6 +95,7 @@ def main(argv=None):
     today = next_session(now)
     out = Path(args.out)
     arch = out / "archive"
+    stamp = out / ".morning_run"
     if not args.force:
         if not is_trading_day(now.date()):
             print(f"{now.date()} is not a trading day - skipping")
@@ -102,8 +103,10 @@ def main(argv=None):
         if not time(7, 45) <= now.time() <= time(9, 25):
             print(f"{now:%H:%M} ET is outside the 07:45-09:25 window - skipping")
             return 0
-        if (arch / f"{today}.html").exists():
-            print(f"report for {today} already exists - skipping")
+        # Only the scheduled morning run writes this stamp, so a manual/evening
+        # test run never blocks the real 8am report.
+        if stamp.exists() and stamp.read_text().strip() == str(today):
+            print(f"morning report for {today} already done - skipping")
             return 0
 
     ctx, n_ok = build(today, now)
@@ -113,6 +116,8 @@ def main(argv=None):
     (arch / f"{today}.html").write_text(render.page(ctx))
     dates = [p.stem for p in arch.glob("*.html") if p.stem != "index"]
     (arch / "index.html").write_text(render.archive_index(dates))
+    if not args.force:
+        stamp.write_text(str(today))
     print(f"wrote report for {today} ({n_ok}/{len(INSTRUMENTS)} instruments ok)")
     # Exit non-zero if every instrument failed so GitHub emails you about it;
     # the page with the DATA UNAVAILABLE banner is still published.
