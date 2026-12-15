@@ -6,7 +6,7 @@ CSS = """
 --long:#16a34a;--short:#dc2626;--neutral:#ca8a04;--warn:#f59e0b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
 font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-main{max-width:860px;margin:0 auto;padding:16px}
+main{max-width:860px;margin:0 auto;padding:16px;padding-top:max(16px,env(safe-area-inset-top))}
 h1{font-size:20px;margin:4px 0}h2{font-size:15px;text-transform:uppercase;
 letter-spacing:.06em;color:var(--muted);margin:22px 0 8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
@@ -142,7 +142,14 @@ def page(ctx):
     smt_html = f"<div class='card'><ul>{smt}</ul></div>" if smt else ""
     banners = "".join(f"<div class='warn'>{escape(b)}</div>" for b in ctx.get("banners", []))
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="apple-touch-icon" href="/premarket-report/apple-touch-icon.png">
+<link rel="manifest" href="/premarket-report/manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pre-Market">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0f14">
 <title>Pre-Market {ctx['date']:%a %b %-d}</title><style>{CSS}</style></head><body><main>
 <h1>NY AM Pre-Market &middot; {ctx['date']:%A %b %-d, %Y}</h1>
 <div class="muted small">Generated {ctx['generated']:%-I:%M %p ET} &middot; data as of {escape(ctx['as_of'])} (Yahoo, may be delayed ~10 min)</div>
